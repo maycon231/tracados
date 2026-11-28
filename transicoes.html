@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Transições · Traçados de Caldeiraria</title>
+<style>
+:root{--bg:#f5f5f2;--fg:#1d1d1b;--card:#fff;--line:#c9c9c2;--acc:#b5540a;--mut:#666}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#171716;--fg:#ececea;--card:#22221f;--line:#4a4a45;--acc:#e0813a;--mut:#9a9a92}}
+:root[data-theme="dark"]{--bg:#171716;--fg:#ececea;--card:#22221f;--line:#4a4a45;--acc:#e0813a;--mut:#9a9a92}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,sans-serif}
+header{padding:16px;font-weight:700;font-size:18px;border-bottom:1px solid var(--line)}
+main{padding:0 16px 24px;max-width:720px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:12px}
+label{display:block;font-size:13px;color:var(--mut);margin-top:10px}
+input,select{width:100%;padding:10px;margin-top:4px;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.go{width:100%;margin-top:14px;padding:12px;font-size:16px;border:0;border-radius:8px;background:var(--acc);color:#fff;font-weight:600}
+.res{margin-top:14px;font-size:15px;line-height:1.6}
+.res b{color:var(--acc)}
+.res p{margin:6px 0}
+.viz{margin-top:12px;background:var(--bg);border-radius:8px;padding:6px}
+.viz svg{width:100%;height:auto;display:block}
+.viz line{stroke:var(--acc);stroke-width:1.2}
+.err{color:#c0392b;font-size:14px}
+.note{font-size:12px;color:var(--mut);margin-top:10px}
+h3{margin:0;font-size:16px}
+.ra-btn{pointer-events:auto;padding:12px 16px;border:0;border-radius:10px;background:#b5540a;color:#fff;font-size:15px}
+#impressao{display:none}
+.folha{position:relative;overflow:hidden}
+.folha svg{display:block}
+.rodape{position:absolute;left:8mm;bottom:4mm;font:9px Arial,sans-serif;color:#000}
+@media print{
+  body>*:not(#impressao){display:none!important}
+  body{margin:0}
+  #impressao{display:block!important;position:absolute;left:0;top:0}
+  .folha{break-after:page;page-break-after:always}
+  .folha:last-child{break-after:auto;page-break-after:auto}
+}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#b5540a">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+</head>
+<body>
+<header><a href="index.html" style="color:var(--acc);text-decoration:none">&larr; Menu</a> &nbsp; Transições · quadrado para redondo</header>
+<div id="arOverlay" style="position:fixed;left:0;top:0;right:0;bottom:0;z-index:9999;pointer-events:none">
+  <div class="ra-ctrl" style="display:none;position:absolute;left:0;right:0;bottom:28px;padding:0 12px;flex-wrap:wrap;gap:8px;justify-content:center">
+    <button class="ra-btn" onclick="raAcao('girar')">Girar</button>
+    <button class="ra-btn" onclick="raAcao('inverter')">Inverter</button>
+    <button class="ra-btn" onclick="raAcao('mover')">Mover</button>
+    <button class="ra-btn" onclick="raAcao('fechar')">Fechar</button>
+  </div>
+</div>
+<main>
+<div class="card">
+  <h3>Retângulo (base) para redondo (topo)</h3>
+  <div class="row">
+    <label>Largura W (mm)<input id="tW" type="number" value="300"></label>
+    <label>Altura H (mm)<input id="tH" type="number" value="200"></label>
+  </div>
+  <label>O retângulo é<select id="tTipoR"><option value="ext">externo</option><option value="int">interno</option><option value="med">linha média</option></select></label>
+  <div class="row">
+    <label>Diâmetro D (mm)<input id="tD" type="number" value="250"></label>
+    <label>Altura de transição h (mm)<input id="tZ" type="number" value="150"></label>
+  </div>
+  <label>O diâmetro é<select id="tTipoC"><option value="ext">externo</option><option value="int">interno</option><option value="med">linha média</option></select></label>
+  <label>Espessura t (mm)<input id="tT" type="number" value="2"></label>
+  <div class="row">
+    <label>Deslocamento do centro X (mm, 0 = concêntrico)<input id="tX" type="number" value="0"></label>
+    <label>Deslocamento do centro Y (mm)<input id="tY" type="number" value="0"></label>
+  </div>
+  <label>Divisões (pontos por base; 24 a 48 recomendado)<input id="tN" type="number" value="24"></label>
+  <button class="go" onclick="calcTr()">Calcular planificação</button>
+  <div id="tOut" class="res"></div>
+  <button class="go" onclick="ver3d()">Ver objeto em 3D</button>
+  <div id="tView" class="viz" style="height:auto;padding:0;overflow:hidden"></div>
+  <button class="go" onclick="verEmRA()">Ver em realidade aumentada (Android)</button>
+  <div id="trAR" class="note"></div>
+  <button class="go" onclick="imprimirFolhas()">Imprimir em folhas (A4 a A0, máx. 4)</button>
+  <p class="note">O app escolhe o menor formato (A4 a A0) e a maior escala que cabem em até 4 folhas. Na impressão, use "Tamanho real / 100%" e sem "ajustar à página". Cada folha tem 15 mm de sobreposição com a vizinha para colar. Confira a barra de 100 mm na primeira folha antes de cortar.</p>
+
+</div>
+</main>
+<div id="impressao"></div>
+<script>
+const $ = id => document.getElementById(id);
+const v = id => parseFloat($(id).value);
+const err = msg => `<span class="err">${msg}</span>`;
+const CORES = ['#b5540a', '#2a7fbf', '#3a9b5c', '#c94f7c', '#8a6fd1', '#d9a31f'];
+const tri = (T, a, b, c) => { T.push(a[0],a[1],a[2], b[0],b[1],b[2], c[0],c[1],c[2]); };
+const grupos = nomes => nomes.map(nome => ({ nome, T: [] }));
+
+// Converte a medida informada para a linha neutra (mesma regra do PLANO.md)
+function dmed(D, t, tipo){
+  if (tipo === 'int') return D + t;
+  if (tipo === 'med') return D;
+  return D - t;
+}
+
+// Ajusta pontos a uma área de desenho, invertendo o eixo y
+function fit(xs, ys, W, H){
+  const minx = Math.min(...xs), maxx = Math.max(...xs);
+  const miny = Math.min(...ys), maxy = Math.max(...ys);
+  const s = Math.min((W - 40) / ((maxx - minx) || 1), (H - 40) / ((maxy - miny) || 1));
+  return { f: (x, y) => [20 + (x - minx) * s, H - 20 - (y - miny) * s] };
+}
+
+// Ponto na borda do retângulo (centrado na origem), contado a partir do canto inferior esquerdo
+function rectAt(t, W, H){
+  const hw = W / 2, hh = H / 2;
+  const segs = [
+    [[-hw, -hh], [hw, -hh], W], [[hw, -hh], [hw, hh], H],
+    [[hw, hh], [-hw, hh], W], [[-hw, hh], [-hw, -hh], H]
+  ];
+  let s = t;
+  for (const [A, B, L] of segs){
+    if (s <= L) { const f = s / L; return [A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f]; }
+    s -= L;
+  }
+  return [-hw, -hh];
+}
+
+// Lê as medidas e valida; devolve null se algo estiver errado
+function medidas(){
+  const t = v('tT'), tipoR = $('tTipoR').value, tipoC = $('tTipoC').value;
+  const W = dmed(v('tW'), t, tipoR), H = dmed(v('tH'), t, tipoR), D = dmed(v('tD'), t, tipoC);
+  const h = v('tZ'), n = Math.round(v('tN'));
+  const DX = v('tX') || 0, DY = v('tY') || 0;
+  if (!(W > 0 && H > 0 && D > 0 && h > 0 && n >= 4)) return null;
+  return { W, H, D, h, n, DX, DY };
+}
+
+// Pontos da base (P, retângulo em z=0) e do topo (Q, círculo em z=h), na mesma ordem
+// Os dois anéis usam os mesmos ângulos: o ponto do retângulo é o da semirreta do centro
+// nesse ângulo, e os quatro cantos entram como vértices. Assim as faces não ficam torcidas.
+function pontos(W, H, D, h, n, DX, DY){
+  const hw = W / 2, hh = H / 2;
+  const ang = [];
+  for (let i = 0; i < n; i++) ang.push(2 * Math.PI * i / n);
+  for (const [x, y] of [[hw, hh], [-hw, hh], [-hw, -hh], [hw, -hh]]){
+    const a = Math.atan2(y, x);
+    ang.push(a < 0 ? a + 2 * Math.PI : a);
+  }
+  ang.sort((a, b) => a - b);
+  // Remove ângulos repetidos (ex.: canto a 45° com divisão de 24): ponto duplicado gera triângulo nulo
+  const uni = ang.filter((a, i) => i === 0 || a - ang[i - 1] > 1e-7);
+  const P = [], Q = [];
+  for (const a of uni){
+    const c = Math.cos(a), s = Math.sin(a);
+    const t = Math.min(Math.abs(c) > 1e-9 ? hw / Math.abs(c) : Infinity,
+                       Math.abs(s) > 1e-9 ? hh / Math.abs(s) : Infinity);
+    P.push([c * t, s * t, 0]);
+    Q.push([D / 2 * c + DX, D / 2 * s + DY, h]);
+  }
+  return { P, Q };
+}
+
+// Desenvolvimento de faixa de triângulos (triangulação)
+function stripDev(V){
+  const M = V.length, dist = (a, b) => Math.hypot(a[0]-b[0], a[1]-b[1], a[2]-b[2]);
+  const X = [0, dist(V[0], V[1])], Y = [0, 0];
+  for (let k = 2; k < M; k++){
+    const A = k - 2, B = k - 1;
+    const da = dist(V[A], V[k]), db = dist(V[B], V[k]);
+    const dx = X[B] - X[A], dy = Y[B] - Y[A], d = Math.hypot(dx, dy) || 1e-9;
+    const x = (da*da - db*db + d*d) / (2*d);
+    const hh = Math.sqrt(Math.max(0, da*da - x*x));
+    const ux = dx / d, uy = dy / d;
+    let side = 1;
+    if (k >= 3){
+      const cross = dx * (Y[k-3] - Y[A]) - dy * (X[k-3] - X[A]);
+      side = cross > 0 ? -1 : 1;   // fica do lado oposto ao triângulo anterior
+    }
+    X.push(X[A] + ux*x - uy*hh*side);
+    Y.push(Y[A] + uy*x + ux*hh*side);
+  }
+  return { X, Y };
+}
+
+// Planificação e erro de fechamento
+function calcTr(){
+  const m = medidas();
+  if (!m){ $('tOut').innerHTML = err('Informe todas as medidas > 0 e divisões ≥ 4.'); return; }
+  const { W, H, D, h, n, DX, DY } = m;
+  const { P, Q } = pontos(W, H, D, h, n, DX, DY);
+  const V = [];
+  for (let i = 0; i < P.length; i++) V.push(P[i], Q[i]);
+  V.push(P[0]);
+  const M = V.length;
+  const { X, Y } = stripDev(V);
+  const closure = Math.hypot(X[M-1] - X[0], Y[M-1] - Y[0]);
+  const g = fit(X, Y, 560, 360);
+  let lines = '';
+  for (let k = 0; k < M; k++){
+    for (const j of [k + 1, k + 2]){
+      if (j < M){
+        const [x1, y1] = g.f(X[k], Y[k]), [x2, y2] = g.f(X[j], Y[j]);
+        lines += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`;
+      }
+    }
+  }
+  const w = Math.max(...X) - Math.min(...X), hgt = Math.max(...Y) - Math.min(...Y);
+  const e = Math.hypot(DX, DY);
+  const plano = planejarImpressao(w, hgt);
+  const txtPlano = plano ? `${plano.total} folha(s) ${plano.nome}, escala 1:${plano.den}` : 'não cabe em 4 folhas A0';
+  $('tOut').innerHTML = `
+    <p>Linha neutra: retângulo <b>${W.toFixed(1)} × ${H.toFixed(1)} mm</b> · redondo <b>D = ${D.toFixed(1)} mm</b></p>
+    <p>Deslocamento do centro do redondo: <b>${e.toFixed(1)} mm</b>${e === 0 ? ' (concêntrico)' : ''}</p>
+    <p>Altura de transição: <b>${h.toFixed(1)} mm</b></p>
+    <p>Dimensões aproximadas da planificação: <b>${w.toFixed(1)} × ${hgt.toFixed(1)} mm</b></p>
+    <p>Impressão: <b>${txtPlano}</b></p>
+    <p>Erro de fechamento: <b>${closure.toFixed(1)} mm</b></p>
+    <div class="viz"><svg viewBox="0 0 560 360">${lines}</svg></div>
+    <p class="note">Triangulação aproximada: cada aresta do retângulo é dividida igualmente pelo perímetro, e cada ponto do redondo fica no mesmo ângulo de ordem. Quanto menor o erro de fechamento, melhor; se estiver alto, aumente as divisões. Valide com gabarito antes de cortar a chapa.</p>`;
+}
+
+// ===== Visualização 3D =====
+function mount3d(divId, G){
+  const div = $(divId);
+  if (typeof THREE === 'undefined'){ div.innerHTML = err('Biblioteca 3D indisponível neste ambiente.'); return; }
+  if (window.VIEW3 && window.VIEW3.alive){ window.VIEW3.alive = false; window.VIEW3.r.forceContextLoss(); }
+  G = G.filter(g => g.T.length);
+  let mnx=Infinity,mny=Infinity,mnz=Infinity,mxx=-Infinity,mxy=-Infinity,mxz=-Infinity;
+  for (const g of G){
+    for (let i = 0; i < g.T.length; i += 3){
+      const x = g.T[i], y = g.T[i+1], z = g.T[i+2];
+      mnx=Math.min(mnx,x); mxx=Math.max(mxx,x);
+      mny=Math.min(mny,y); mxy=Math.max(mxy,y);
+      mnz=Math.min(mnz,z); mxz=Math.max(mxz,z);
+    }
+  }
+  const cx=(mnx+mxx)/2, cy=(mny+mxy)/2, cz=(mnz+mxz)/2;
+  const size = Math.max(mxx-mnx, mxy-mny, mxz-mnz) || 1;
+  const w = div.clientWidth || 340, h = 300;
+  const r = new THREE.WebGLRenderer({antialias: true, alpha: true});
+  r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  r.setSize(w, h);
+  const el = r.domElement;
+  el.style.width = '100%'; el.style.height = h + 'px'; el.style.display = 'block'; el.style.touchAction = 'none';
+  div.innerHTML = '';
+  div.style.height = 'auto';
+  div.appendChild(el);
+
+  const leg = document.createElement('div');
+  leg.style.cssText = 'padding:8px 10px;font-size:13px;line-height:1.9;color:var(--fg)';
+  leg.innerHTML = G.map((g, i) => `<span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${CORES[i%CORES.length]};margin-right:6px;vertical-align:middle"></span>${g.nome}`).join('<br>');
+  div.appendChild(leg);
+
+  const sc = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(40, w/h, 0.1, size*100);
+  cam.up.set(0, 0, 1);
+  cam.position.set(0, -size*1.8, size*0.9);
+  cam.lookAt(0, 0, 0);
+  sc.add(new THREE.AmbientLight(0xffffff, 0.55));
+  const dl = new THREE.DirectionalLight(0xffffff, 0.9);
+  dl.position.set(1, -1.5, 2);
+  sc.add(dl);
+
+  const grp = new THREE.Group();
+  sc.add(grp);
+  G.forEach((g, i) => {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(g.T, 3));
+    geo.computeVertexNormals();
+    const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
+      color: CORES[i%CORES.length], metalness: 0.2, roughness: 0.45, side: THREE.DoubleSide, flatShading: true
+    }));
+    m.position.set(-cx, -cy, -cz);
+    grp.add(m);
+  });
+
+  let drag = false, lx = 0, ly = 0;
+  el.onpointerdown = ev => { drag = true; lx = ev.clientX; ly = ev.clientY; el.setPointerCapture(ev.pointerId); };
+  el.onpointermove = ev => {
+    if (!drag) return;
+    grp.rotation.z += (ev.clientX - lx) * 0.01;
+    grp.rotation.x = Math.max(-1.5, Math.min(1.5, grp.rotation.x + (ev.clientY - ly) * 0.01));
+    lx = ev.clientX; ly = ev.clientY;
+  };
+  el.onpointerup = el.onpointercancel = () => { drag = false; };
+
+  const st = { alive: true, r };
+  window.VIEW3 = st;
+  const loop = () => { if (!st.alive) return; requestAnimationFrame(loop); r.render(sc, cam); };
+  loop();
+}
+
+// Modelo 3D: lateral em faixas de triângulos, base retangular (z=0) e topo redondo (z=h)
+function model3dTra(W, H, D, h, n, DX, DY){
+  const G = grupos(['Lateral (superfície)', 'Base retangular', 'Topo redondo']);
+  const [L, B1, B2] = G.map(g => g.T);
+  const { P, Q } = pontos(W, H, D, h, n, DX, DY);
+  const m = P.length;
+  for (let i = 0; i < m; i++){
+    const j = (i + 1) % m;
+    // ordem invertida em relação à versão anterior: normais apontam para fora
+    tri(L, P[i], P[j], Q[i]);
+    tri(L, P[j], Q[j], Q[i]);
+    tri(B1, [0, 0, 0], P[j], P[i]);
+    tri(B2, [DX, DY, h], Q[i], Q[j]);   // leque a partir do centro do redondo (não da origem)
+  }
+  return G;
+}
+
+function ver3d(){
+  const m = medidas();
+  if (!m){ $('tView').innerHTML = err('Corrija as medidas antes de ver em 3D.'); return; }
+  mount3d('tView', model3dTra(m.W, m.H, m.D, m.h, Math.max(8, m.n), m.DX, m.DY));
+}
+
+// ===== Impressão em folhas (A4 a A0, até 4 folhas, escala automática) =====
+const SOBREP = 15;                 // mm de sobreposição em cada borda, para colar
+const MAX_FOLHAS = 4;
+const ESCALAS = [1, 2, 5, 10, 20, 50];
+const FORMATOS = [['A4', 210, 297], ['A3', 297, 420], ['A2', 420, 594], ['A1', 594, 841], ['A0', 841, 1189]];
+
+// Folhas necessárias num eixo de comprimento L (mm); passo útil = formato − 2 × sobreposição
+function folhasNecessarias(L, f, passo){
+  return L <= f ? 1 : Math.ceil((L - f) / passo) + 1;
+}
+
+// Menor escala (1:1 primeiro) e menor formato que cabem em até 4 folhas
+function planejarImpressao(w, h){
+  for (const den of ESCALAS)
+    for (const [nome, a, b] of FORMATOS)
+      for (const [fw, fh] of [[a, b], [b, a]]){
+        const ux = fw - 2 * SOBREP, uy = fh - 2 * SOBREP;
+        const cols = folhasNecessarias(w / den + SOBREP, fw, ux);
+        const rows = folhasNecessarias(h / den + SOBREP, fh, uy);
+        if (cols * rows <= MAX_FOLHAS)
+          return { nome, den, fw, fh, ux, uy, cols, rows, total: cols * rows };
+      }
+  return null;
+}
+
+// Planificação em mm reais a partir das medidas atuais
+function planificacaoAtual(m){
+  const { P, Q } = pontos(m.W, m.H, m.D, m.h, m.n, m.DX, m.DY);
+  const V = [];
+  for (let i = 0; i < P.length; i++) V.push(P[i], Q[i]);
+  V.push(P[0]);
+  return stripDev(V);
+}
+
+// HTML de cada folha: a planificação é deslocada para que cada folha mostre o seu pedaço
+function folhasHtml(X, Y, p){
+  const minX = Math.min(...X), maxY = Math.max(...Y), M = X.length;
+  const gx = i => (X[i] - minX) / p.den + SOBREP;   // coordenadas globais em mm de papel
+  const gy = i => (maxY - Y[i]) / p.den + SOBREP;
+  const pt = i => gx(i).toFixed(2) + ',' + gy(i).toFixed(2);
+
+  let contorno = '';
+  for (const start of [0, 1]){
+    let s = '';
+    for (let k = start; k < M; k += 2) s += (k === start ? 'M' : 'L') + pt(k) + ' ';
+    contorno += `<path d="${s}" fill="none" stroke="#000" stroke-width="0.4"/>`;
+  }
+  let diag = '';
+  for (let k = 0; k < M - 1; k++) diag += 'M' + pt(k) + 'L' + pt(k + 1);
+  const desenho = `<path d="${diag}" fill="none" stroke="#555" stroke-width="0.25" stroke-dasharray="2 1.5"/>` + contorno;
+
+  let out = '', n = 0;
+  for (let r = 0; r < p.rows; r++){
+    for (let c = 0; c < p.cols; c++){
+      n++;
+      const ox = c * p.ux, oy = r * p.uy;
+      const barra = (p.den === 1 && n === 1)
+        ? `<line x1="10" y1="${p.fh - 24}" x2="110" y2="${p.fh - 24}" stroke="#000" stroke-width="0.4"/><text x="10" y="${p.fh - 20}" font-size="3.5" font-family="sans-serif">100 mm (confira antes de cortar)</text>`
+        : '';
+      const aviso = p.den > 1 ? ' · escala reduzida: só para conferir' : '';
+      out += `<section class="folha" style="width:${p.fw}mm;height:${p.fh}mm">
+        <svg width="${p.fw}mm" height="${p.fh}mm" viewBox="0 0 ${p.fw} ${p.fh}"><g transform="translate(${-ox} ${-oy})">${desenho}</g>${barra}</svg>
+        <div class="rodape">Folha ${n} de ${p.total} (${p.nome}, linha ${r + 1}, coluna ${c + 1}) · Escala 1:${p.den}${aviso} · sobreposição ${2 * SOBREP} mm</div>
+      </section>`;
+    }
+  }
+  return out;
+}
+
+// Escolhe o formato e a escala, prepara as folhas e abre a impressão
+function imprimirFolhas(){
+  const m = medidas();
+  if (!m){ $('trAR').innerHTML = err('Corrija as medidas antes de imprimir.'); return; }
+  const { X, Y } = planificacaoAtual(m);
+  const w = Math.max(...X) - Math.min(...X), h = Math.max(...Y) - Math.min(...Y);
+  const p = planejarImpressao(w, h);
+  if (!p){ $('trAR').innerHTML = err('A planificação não cabe em 4 folhas A0, mesmo em escala reduzida. Divida a peça.'); return; }
+
+  let pg = document.getElementById('pgStyle');
+  if (!pg){ pg = document.createElement('style'); pg.id = 'pgStyle'; document.head.appendChild(pg); }
+  pg.textContent = `@page{size:${p.fw}mm ${p.fh}mm;margin:0}`;
+  $('impressao').innerHTML = folhasHtml(X, Y, p);
+  $('trAR').innerHTML = p.den > 1 ? err(`Escala 1:${p.den}: serve para conferir o traçado, não para cortar.`) : '';
+  window.print();
+}
+
+// ===== Realidade aumentada (WebXR): peça aberta, sem tampas, escala 0,001 =====
+let RA_SESSION = null, RA_ST = null;
+
+// Escolhe um espaço de referência aceito pelo aparelho (mesmo método do teste de RA)
+async function testarEspacos(session){
+  const ok = {};
+  for (const tp of ['viewer', 'local', 'local-floor', 'unbounded']){
+    try { await session.requestReferenceSpace(tp); ok[tp] = true; } catch (e) { ok[tp] = false; }
+  }
+  if (!ok.viewer || !(ok.local || ok['local-floor'])) throw new Error('espaços de referência não suportados');
+  return ok.local ? 'local' : 'local-floor';
+}
+
+// Controles na tela: girar, inverter, mover e fechar
+function raAcao(a){
+  if (!RA_ST) return;
+  if (a === 'girar'){ RA_ST.yaw += Math.PI/4; RA_ST.obj.rotation.y = RA_ST.yaw; }
+  if (a === 'inverter'){
+    RA_ST.flip = !RA_ST.flip;
+    RA_ST.inner.rotation.x = RA_ST.flip ? Math.PI/2 : -Math.PI/2;
+    RA_ST.inner.position.y = RA_ST.flip ? RA_ST.hgt : 0;
+  }
+  if (a === 'mover'){ RA_ST.mover = true; RA_ST.obj.visible = false; }
+  if (a === 'fechar' && RA_SESSION){ RA_SESSION.end(); }
+}
+
+async function verEmRA(){
+  const msg = h => { $('trAR').innerHTML = h; };
+  if (RA_SESSION) return;
+  if (!navigator.xr || !(await navigator.xr.isSessionSupported('immersive-ar').catch(() => false))){
+    msg(err('Realidade aumentada não disponível neste aparelho ou navegador. Use Android com Chrome e ARCore.'));
+    return;
+  }
+  if (typeof THREE === 'undefined'){ msg(err('Biblioteca 3D indisponível.')); return; }
+  const m = medidas();
+  if (!m){ msg(err('Corrija as medidas antes de abrir a RA.')); return; }
+
+  // Só a lateral: a peça fica aberta, como na realidade (sem tampas)
+  const G = model3dTra(m.W, m.H, m.D, m.h, Math.max(8, Math.min(m.n, 48)), m.DX, m.DY)
+    .filter(g => /Lateral/.test(g.nome));
+  const T = G.flatMap(g => g.T);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(T, 3));
+  geo.computeVertexNormals();
+  let hgt = 0;
+  for (let i = 2; i < T.length; i += 3) hgt = Math.max(hgt, T[i]);
+
+  const r = new THREE.WebGLRenderer({antialias: true, alpha: true});
+  r.xr.enabled = true;
+  r.shadowMap.enabled = true;
+  r.shadowMap.type = THREE.PCFSoftShadowMap;
+  r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  r.setSize(window.innerWidth, window.innerHeight);
+  r.domElement.style.position = 'fixed';
+  r.domElement.style.left = '0'; r.domElement.style.top = '0';
+  document.body.appendChild(r.domElement);
+
+  const sc = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera();
+  sc.add(new THREE.HemisphereLight(0xffffff, 0x444444, 1.0));
+  const dl = new THREE.DirectionalLight(0xffffff, 0.6);
+  dl.position.set(1, 2, 1);
+  dl.castShadow = true;
+  dl.shadow.mapSize.set(1024, 1024);
+  Object.assign(dl.shadow.camera, {left: -1.5, right: 1.5, top: 1.5, bottom: -1.5, near: 0.1, far: 10});
+  dl.shadow.camera.updateProjectionMatrix();
+  sc.add(dl);
+
+  const obj = new THREE.Group();
+  const inner = new THREE.Group();
+  inner.rotation.x = -Math.PI/2;     // eixo Z da peça vira o eixo vertical (Y)
+  // Visual da peça de referência: face externa cinza clara e face interna azul,
+  // com material fosco e faceteado (sem o brilho metálico que parecia chapa)
+  const matFora = new THREE.MeshStandardMaterial({color: 0xd9dee4, metalness: 0.05, roughness: 0.6, side: THREE.FrontSide, flatShading: true});
+  const matDentro = new THREE.MeshStandardMaterial({color: 0x3f63d6, metalness: 0.05, roughness: 0.6, side: THREE.BackSide, flatShading: true});
+  const mesh = new THREE.Mesh(geo, matFora);
+  mesh.castShadow = true;
+  const meshIn = new THREE.Mesh(geo, matDentro);
+  inner.add(mesh, meshIn);
+  obj.add(inner);
+
+  const chao = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000).rotateX(-Math.PI/2), new THREE.ShadowMaterial({opacity: 0.4}));
+  chao.receiveShadow = true;
+  obj.add(chao);
+
+  RA_ST = {obj, inner, yaw: 0, flip: false, mover: false, hgt};
+  obj.scale.set(0.001, 0.001, 0.001); // mm para metros: tamanho real
+  obj.visible = false;
+  sc.add(obj);
+
+  const ret = new THREE.Mesh(
+    new THREE.RingGeometry(0.06, 0.08, 40).rotateX(-Math.PI/2),
+    new THREE.MeshBasicMaterial({color: 0x00ff66})
+  );
+  ret.matrixAutoUpdate = false;
+  ret.visible = false;
+  sc.add(ret);
+
+  let session;
+  try {
+    session = await navigator.xr.requestSession('immersive-ar', {
+      requiredFeatures: ['hit-test'],
+      optionalFeatures: ['dom-overlay'],
+      domOverlay: {root: $('arOverlay')}
+    });
+  } catch (e) {
+    r.domElement.remove();
+    msg(err('Não foi possível iniciar a RA: ' + e.message));
+    return;
+  }
+  RA_SESSION = session;
+  let refTipo;
+  try { refTipo = await testarEspacos(session); }
+  catch (e) { session.end(); msg(err('Este aparelho não aceita os espaços necessários para a RA.')); return; }
+  r.xr.setReferenceSpaceType(refTipo);
+  await r.xr.setSession(session);
+  const ctrl = document.querySelector('#arOverlay .ra-ctrl');
+  if (session.domOverlayState){ ctrl.style.display = 'flex'; }
+  else { msg(err('Botões na tela não disponíveis neste aparelho. Toque na tela para colocar a peça.')); }
+
+  const viewer = await session.requestReferenceSpace('viewer');
+  const hitSource = await session.requestHitTestSource({space: viewer});
+  const refSpace = await r.xr.getReferenceSpace();
+  let lastHit = null;
+
+  session.addEventListener('select', () => {
+    if (!lastHit) return;
+    obj.position.setFromMatrixPosition(lastHit);
+    obj.visible = true;
+    if (RA_ST) RA_ST.mover = false;
+  });
+
+  r.setAnimationLoop((time, frame) => {
+    if (frame && hitSource){
+      const res = frame.getHitTestResults(hitSource);
+      if (res.length){
+        const pose = res[0].getPose(refSpace);
+        if (pose){
+          lastHit = new THREE.Matrix4().fromArray(pose.transform.matrix);
+          ret.matrix.copy(lastHit);
+          ret.visible = true;
+          if (!obj.visible && !(RA_ST && RA_ST.mover)){ obj.position.setFromMatrixPosition(lastHit); obj.visible = true; }
+        }
+      }
+    }
+    r.render(sc, cam);
+  });
+
+  session.addEventListener('end', () => {
+    r.setAnimationLoop(null);
+    r.domElement.remove();
+    document.querySelector('#arOverlay .ra-ctrl').style.display = 'none';
+    RA_SESSION = null;
+    RA_ST = null;
+  });
+  msg('');
+}
+</script>
+<script>
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }
+</script>
+</body>
+</html>
