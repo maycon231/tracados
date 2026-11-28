@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Traçados de Caldeiraria</title>
+<meta name="theme-color" content="#b5540a">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#f2f1ed;--fg:#1c1c1a;--card:#ffffff;--line:#e2e0d8;--mut:#6f6d66;--acc:#b5540a;--stage:#f7ece3}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--bg:#121211;--fg:#eeede9;--card:#1d1d1b;--line:#2e2e2a;--mut:#9b998f;--acc:#e8843f;--stage:#2a231d}
+}
+:root[data-theme="dark"]{--bg:#121211;--fg:#eeede9;--card:#1d1d1b;--line:#2e2e2a;--mut:#9b998f;--acc:#e8843f;--stage:#2a231d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{min-height:100vh;padding-bottom:env(safe-area-inset-bottom,0px)}
+
+.top{padding:calc(env(safe-area-inset-top,0px) + 20px) 18px 16px;border-bottom:1px solid var(--line)}
+.top h1{margin:0;font-size:20px;font-weight:700}
+.top p{margin:4px 0 0;font-size:13px;color:var(--mut)}
+
+main{padding:4px 14px 40px;max-width:720px;margin:0 auto}
+.sec{display:flex;align-items:baseline;justify-content:space-between;margin:22px 2px 10px}
+.sec h2{margin:0;font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
+.sec span{font-size:12px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+
+a.card,.soon{display:block;border-radius:16px;overflow:hidden;color:var(--fg);text-decoration:none}
+a.card{background:var(--card);border:1px solid var(--line);transition:transform .15s ease,border-color .15s ease}
+a.card:hover{border-color:var(--acc)}
+a.card:active{transform:scale(.97)}
+.soon{border:1.5px dashed var(--line);color:var(--mut);background:transparent}
+
+.stage{aspect-ratio:1/1;background:radial-gradient(circle at 50% 40%,var(--stage) 0%,transparent 72%)}
+.stage canvas{width:100%;height:100%;display:block}
+.info{padding:10px 12px 13px}
+.t{font-size:15px;font-weight:650;line-height:1.2}
+.d{font-size:12px;color:var(--mut);line-height:1.3;margin-top:3px}
+.badge{display:inline-block;margin-top:6px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--line);color:var(--mut)}
+.soon .stage{opacity:.6}
+
+footer{margin-top:26px;text-align:center;font-size:12px;color:var(--mut)}
+@media (min-width:560px){.grid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>Traçados de Caldeiraria</h1>
+  <p>Toque numa peça para ver o traçado, o 3D e a realidade aumentada</p>
+</header>
+
+<main>
+
+  <div class="sec"><h2>Disponíveis</h2><span>9 peças</span></div>
+  <div class="grid">
+    <a class="card" href="cilindros.html"><div class="stage"><canvas data-p="cil"></canvas></div><div class="info"><div class="t">Cilindros</div><div class="d">Corte inclinado</div></div></a>
+    <a class="card" href="cones.html"><div class="stage"><canvas data-p="con"></canvas></div><div class="info"><div class="t">Cones</div><div class="d">Tronco, excêntrico e chapéu chinês</div></div></a>
+    <a class="card" href="cotovelos.html"><div class="stage"><canvas data-p="cot"></canvas></div><div class="info"><div class="t">Cotovelos</div><div class="d">Gomos e meia-esquadria</div></div></a>
+    <a class="card" href="transicoes.html"><div class="stage"><canvas data-p="tra"></canvas></div><div class="info"><div class="t">Transições</div><div class="d">Retângulo para redondo</div></div></a>
+    <a class="card" href="reducoes.html"><div class="stage"><canvas data-p="red"></canvas></div><div class="info"><div class="t">Reduções</div><div class="d">Concêntrica e excêntrica</div></div></a>
+    <a class="card" href="curvas.html"><div class="stage"><canvas data-p="cur"></canvas></div><div class="info"><div class="t">Curvas</div><div class="d">Gomos e grau na curva</div></div></a>
+    <a class="card" href="tremonhas.html"><div class="stage"><canvas data-p="tre"></canvas></div><div class="info"><div class="t">Tremonhas</div><div class="d">Concêntrica e excêntrica</div></div></a>
+    <a class="card" href="bocas.html"><div class="stage"><canvas data-p="boc"></canvas></div><div class="info"><div class="t">Bocas de lobo</div><div class="d">Inclinada e excêntrica</div></div></a>
+    <a class="card" href="outros.html"><div class="stage"><canvas data-p="fla"></canvas></div><div class="info"><div class="t">Outros</div><div class="d">Furação de flange</div></div></a>
+  </div>
+
+  <div class="sec"><h2>Próximos lotes</h2><span>em desenvolvimento</span></div>
+  <div class="grid">
+    <div class="soon"><div class="stage"><canvas data-p="bif" data-g="1"></canvas></div><div class="info"><div class="t">Bifurcações</div><span class="badge">Em breve</span></div></div>
+    <div class="soon"><div class="stage"><canvas data-p="eli" data-g="1"></canvas></div><div class="info"><div class="t">Elipses</div><span class="badge">Em breve</span></div></div>
+    <div class="soon"><div class="stage"><canvas data-p="des" data-g="1"></canvas></div><div class="info"><div class="t">Deslocamentos</div><span class="badge">Em breve</span></div></div>
+  </div>
+
+  <footer>Medidas em mm · Linha neutra pela espessura da chapa</footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// Miniaturas 3D do menu: modelos simplificados (a peça exata fica em cada página)
+const S = 240;
+const COR = 0xd0671f, FURO = 0x5a2a0a;
+const mat = (c = COR) => new THREE.MeshBasicMaterial({color: c, wireframe: true});
+const fio = () => new THREE.MeshBasicMaterial({color: 0x8a877d, wireframe: true});
+const mesh = (g, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => {
+  const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); return o;
+};
+const grp = (...os) => { const g = new THREE.Group(); os.forEach(o => g.add(o)); return g; };
+const CY = (rt, rb, h, seg = 20) => new THREE.CylinderGeometry(rt, rb, h, seg);
+
+// Cotovelo: duas pernas em L com junta arredondada
+function buildCotovelo(){
+  const g = new THREE.Group(), r = .5, L = 2.2;
+  g.add(mesh(CY(r, r, L, 40), mat(), 0, 0, 0));
+  g.add(mesh(CY(r, r, L, 40), mat(), 1.1, -1.1, 0, 0, 0, Math.PI / 2));
+  g.add(mesh(new THREE.SphereGeometry(r, 40, 24), mat(), 0, -1.1, 0));
+  return g;
+}
+
+// Curva de gomos: arco de 90° em segmentos retos com juntas
+function buildCurva(){
+  const g = new THREE.Group(), R = 1.6, r = .45, K = 6;
+  const P = i => {
+    const a = Math.PI - (Math.PI / 2) * i / K;
+    return new THREE.Vector3(R + R * Math.cos(a), R * Math.sin(a), 0);
+  };
+  for (let i = 0; i < K; i++){
+    const A = P(i), B = P(i + 1);
+    const dir = B.clone().sub(A);
+    const cyl = new THREE.Mesh(CY(r, r, dir.length(), 24), mat());
+    cyl.position.copy(A).add(B).multiplyScalar(.5);
+    cyl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+    g.add(cyl);
+    g.add(mesh(new THREE.SphereGeometry(r, 24, 16), mat(), A.x, A.y, A.z));
+  }
+  g.add(mesh(new THREE.SphereGeometry(r, 24, 16), mat(), P(K).x, P(K).y, P(K).z));
+  return g;
+}
+
+// Ponto na borda do retângulo centrado (mesma lógica da transição das páginas)
+function rectPt(t, W, H){
+  const hw = W / 2, hh = H / 2;
+  const segs = [
+    [[-hw, -hh], [hw, -hh], W], [[hw, -hh], [hw, hh], H],
+    [[hw, hh], [-hw, hh], W], [[-hw, hh], [-hw, -hh], H]
+  ];
+  let s = t;
+  for (const [A, B, L] of segs){
+    if (s <= L){ const f = s / L; return [A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f]; }
+    s -= L;
+  }
+  return [-hw, -hh];
+}
+
+// Transição: base quadrada no chão, topo redondo (loft entre os dois contornos)
+function buildTransicao(){
+  const n = 32, W = 2, H = 2, D = 1.5, h = 1.8, per = 2 * (W + H);
+  const P = [], Q = [];
+  for (let i = 0; i < n; i++){
+    const a = 2 * Math.PI * i / n;
+    const ca = Math.cos(a), sa = Math.sin(a);
+    // ponto do quadrado na mesma direção angular do ponto do círculo
+    const t = Math.min(W / 2 / (Math.abs(ca) || 1e-9), H / 2 / (Math.abs(sa) || 1e-9));
+    P.push([ca * t, 0, sa * t]);
+    Q.push([D / 2 * Math.cos(a), h, D / 2 * Math.sin(a)]);
+  }
+  const T = [];
+  const tri = (a, b, c) => T.push(...a, ...b, ...c);
+  const C0 = [0, 0, 0], C1 = [0, h, 0];
+  for (let i = 0; i < n; i++){
+    const j = (i + 1) % n;
+    tri(P[i], Q[i], P[j]);
+    tri(P[j], Q[i], Q[j]);
+    tri(C0, P[j], P[i]);
+    tri(C1, Q[i], Q[j]);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(T, 3));
+  geo.computeVertexNormals();
+  const m = mat();
+  m.side = THREE.DoubleSide;
+  return grp(new THREE.Mesh(geo, m));
+}
+
+// Tubo reto entre dois pontos
+function pipe(a, b, r, m, seg = 16){
+  const A = new THREE.Vector3(a[0], a[1], a[2]), B = new THREE.Vector3(b[0], b[1], b[2]);
+  const d = B.clone().sub(A);
+  const c = new THREE.Mesh(CY(r, r, d.length(), seg), m);
+  c.position.copy(A).add(B).multiplyScalar(.5);
+  c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize());
+  return c;
+}
+const junta = (p, r, m) => mesh(new THREE.SphereGeometry(r, 16, 12), m, p[0], p[1], p[2]);
+
+// Bifurcação em Y: tronco que se divide em dois ramais
+function buildBif(){
+  const m = fio(), r = .42, g = new THREE.Group();
+  g.add(pipe([0, -1.3, 0], [0, 0, 0], r, m));
+  g.add(pipe([0, 0, 0], [-.9, 1.3, 0], r, m));
+  g.add(pipe([0, 0, 0], [.9, 1.3, 0], r, m));
+  g.add(junta([0, 0, 0], r, m));
+  return g;
+}
+
+// Elipse: cone inclinado, cuja seção oblíqua é uma elipse
+function buildEli(){
+  const m = fio(), g = new THREE.Group();
+  g.add(mesh(CY(.35, 1, 2.2, 24), m, 0, 0, 0, 0, 0, .45));
+  return g;
+}
+
+// Deslocamento tipo S: duas juntas deslocam o tubo para o lado
+function buildDes(){
+  const m = fio(), r = .42, g = new THREE.Group();
+  g.add(pipe([-.8, -1.4, 0], [-.8, -.3, 0], r, m));
+  g.add(pipe([-.8, -.3, 0], [.8, .3, 0], r, m));
+  g.add(pipe([.8, .3, 0], [.8, 1.4, 0], r, m));
+  g.add(junta([-.8, -.3, 0], r, m));
+  g.add(junta([.8, .3, 0], r, m));
+  return g;
+}
+
+const BUILD = {
+  cil: () => grp(mesh(CY(.8, .8, 2.4), mat(), 0, 0, 0, .5)),
+  con: () => grp(mesh(CY(.35, .9, 2.2), mat())),
+  cot: () => buildCotovelo(),
+  tra: () => buildTransicao(),
+  red: () => grp(mesh(CY(.9, .9, .9), mat(), 0, -.9), mesh(CY(.5, .9, .9), mat(), 0, 0), mesh(CY(.5, .5, .9), mat(), 0, .9)),
+  cur: () => buildCurva(),
+  tre: () => grp(mesh(CY(.4, 1, 1.3), mat(), 0, .4), mesh(CY(.4, .4, 1, 32), mat(), 0, -.9)),
+  boc: () => grp(mesh(CY(.9, .9, 2), mat()), mesh(CY(.45, .45, 2.6, 32), mat(), 0, .6, 0, 0, 0, Math.PI / 2)),
+  fla: () => {
+    const g = grp(mesh(CY(1.1, 1.1, .25, 64), mat()), mesh(CY(.6, .6, 1.2, 40), mat()));
+    for (let i = 0; i < 8; i++){
+      const a = i / 8 * Math.PI * 2;
+      g.add(mesh(CY(.11, .11, .32, 12), mat(0xffb070), Math.cos(a) * .82, 0, Math.sin(a) * .82));
+    }
+    return g;
+  },
+  bif: () => buildBif(),
+  eli: () => buildEli(),
+  des: () => buildDes()
+};
+
+// Centraliza e ajusta o tamanho do modelo
+function fit(g){
+  const box = new THREE.Box3().setFromObject(g);
+  const sz = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+  const s = 2.4 / Math.max(sz.x, sz.y, sz.z, .001);
+  g.scale.setScalar(s);
+  g.position.copy(c).multiplyScalar(-s);
+  return g;
+}
+
+const items = [];
+if (typeof THREE !== 'undefined'){
+  const renderer = new THREE.WebGLRenderer({antialias: true, alpha: true});
+  renderer.setPixelRatio(1);
+  renderer.setSize(S, S);
+  const cam = new THREE.PerspectiveCamera(30, 1, .1, 100);
+  cam.position.set(2.6, 2.4, 6.2);
+  cam.lookAt(0, 0, 0);
+
+  document.querySelectorAll('canvas[data-p]').forEach(cv => {
+    cv.width = S; cv.height = S;
+    const scene = new THREE.Scene();
+    scene.add(new THREE.AmbientLight(0xffffff, .6));
+    const dl = new THREE.DirectionalLight(0xffffff, .9);
+    dl.position.set(2, 3, 4);
+    scene.add(dl);
+    const pivot = new THREE.Group();
+    pivot.rotation.x = -.3;
+    pivot.add(fit(BUILD[cv.dataset.p]()));
+    scene.add(pivot);
+    items.push({scene, pivot, ctx: cv.getContext('2d'), spin: cv.dataset.g ? .5 : 1});
+  });
+
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const draw = t => {
+    for (const it of items){
+      it.pivot.rotation.y = reduce ? .6 : .6 + t * .0004 * it.spin;
+      renderer.render(it.scene, cam);
+      it.ctx.clearRect(0, 0, S, S);
+      it.ctx.drawImage(renderer.domElement, 0, 0, S, S);
+    }
+    if (!reduce) requestAnimationFrame(draw);
+  };
+  requestAnimationFrame(draw);
+}
+</script>
+<script>
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }
+</script>
+</body>
+</html>
